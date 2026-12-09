@@ -1,3 +1,24 @@
+# noise_meter.py (recommended)
+Counts the level changes (edges) of the sound sensor on GPIO17 (physical pin 11) per second and publishes the number every second:
+
+| Topic | Payload |
+|---|---|
+| `sensor/noise/edges` | edges in the last second, `0` = quiet |
+| `sensor/noise/status` | `online` / `offline`, retained. `offline` is published by the broker itself (MQTT last will) if the script or the Pi dies |
+
+Unlike the 30-entry window of `noise_sniffer.py`, a frozen sniffer can no longer be mistaken for a quiet room, and loudness is not capped at 30 events per second. It has the same watchdog as `noise_sniffer.py` (see below).
+
+Supervisor config `/etc/supervisor/conf.d/noise-sniffer.conf`:
+```
+[program:noisesniffer]
+command = /usr/bin/python3 /home/someuser/noise-sniffer/noise_meter.py
+directory = /home/someuser/noise-sniffer
+user = someuser
+environment=HOME="/home/someuser", USER="someuser"
+autorestart=true
+```
+Only run one of `noise_meter.py` and `noise_sniffer.py` at a time, both use GPIO17.
+
 # What is this?
 A python script that is listening to a GPIO pin of a RPI.
 Attached is a simple microphone which just returns a 1 if there is no noise and a 0 if there is a noise.

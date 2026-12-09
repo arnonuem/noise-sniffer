@@ -25,7 +25,7 @@ def input(channel):
     return _level
 
 
-def add_event_detect(channel, edge, bouncetime):
+def add_event_detect(channel, edge, bouncetime=None):
     print(f'FAKE bouncetime={bouncetime}', flush=True)
 
 
